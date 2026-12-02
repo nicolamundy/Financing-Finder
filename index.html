@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financing Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, plain, encouraging — a helpful person at the door, not a bank form.
+   IDEA: a front door that opens; each answer opens it a little wider.
+   PICTURE: the tool itself, under a coral band with a door drawn letting light out.
+   COLOUR and TYPE: coral field, deep plum ink, sunshine accent; Lexend (built for easy reading).
+   LAYOUT: one calm column, big tappable answers, result as a stack of clear cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f2,#17131f);--ink:light-dark(#1f1a2e,#f6efe9);--soft:light-dark(#6b6275,#b9aec4);
+--card:light-dark(#ffffff,#221c2d);--line:light-dark(#f0e2d8,#352c42);
+--coral:#e8553a;--coralD:light-dark(#c8402a,#ff7a5c);--sun:#ffc24b;--plum:#2b2140;
+--okBg:light-dark(#d6f2e4,#173d2c);--okInk:light-dark(#17603f,#8be0b5);--okBar:#2f9e6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--coral);color:#fff;padding:clamp(20px,4vw,44px) max(5vw,16px) clamp(64px,8vw,96px);position:relative;overflow:hidden}
+.top .in{max-width:920px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:10px 0 12px;font-weight:700;text-wrap:balance}
+.lede{font-size:17px;max-width:34em;margin:0;opacity:.95}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:var(--coral);border-color:#fff;font-weight:700}
+.door{width:clamp(110px,16vw,170px);height:auto;display:block}
+.door .leaf{transform-origin:22px 0;transition:transform .5s ease}
+main{max-width:760px;margin:-56px auto 0;padding:0 max(4vw,14px) 40px;position:relative}
+.card{background:var(--card);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 10px 30px rgba(31,26,46,.12);border:1px solid var(--line)}
+.prog{display:flex;gap:6px;margin-bottom:14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--coral)}
+.step{font-size:14px;color:var(--soft);margin:0 0 4px}
+h2{font-size:clamp(22px,3.4vw,30px);line-height:1.15;margin:0 0 20px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{font:inherit;font-size:16px;text-align:left;min-height:56px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--coral)}.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--bg))}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.btn{font:inherit;font-size:15px;min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:500}
+.btn.ghost{border-color:transparent;color:var(--soft);padding-inline:8px}
+.res{display:grid;gap:14px}
+.best{background:var(--plum);color:#fff;border-radius:22px;padding:clamp(20px,4vw,32px)}
+.best .k{color:var(--sun);font-size:14px;margin:0}
+.best h2{color:#fff;margin:4px 0 8px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--sun);color:var(--plum);font-weight:500;margin-bottom:10px}
+.best p{margin:0 0 10px;opacity:.95}
+.why{font-size:17px;opacity:1!important}
+.blk h3{font-size:17px;margin:0 0 8px}
+.blk p{margin:0}
+.say{font-size:17px;border-left:4px solid var(--coral);padding:4px 0 4px 14px;margin-top:4px}
+.blk p.yb{background:color-mix(in srgb,var(--sun) 25%,var(--card));border-radius:12px;padding:10px 14px;margin:0 0 10px;font-weight:500}
+ul.docs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+ul.docs label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:32px}
+ul.docs input{width:20px;height:20px;margin-top:2px;accent-color:var(--coral);flex:none}
+ul.docs input:checked+span{text-decoration:line-through;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mini .tag{background:var(--line);color:var(--ink)}
+.mini h3{margin:0 0 6px}
+a{color:var(--coralD)}
+.note{font-size:13px;color:var(--soft);margin:22px 4px 0}
+details{margin-top:18px}
+summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:12px}
+.msg{font-size:14px;color:var(--coralD);min-height:1.2em}
+/* Loan readiness: how a lender will see the business */
+.rdhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.score{font-size:28px;font-weight:700;line-height:1;white-space:nowrap}.score small{font-size:15px;font-weight:400;color:var(--soft)}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:12px 0 10px}
+.meter i{display:block;height:100%;background:var(--coral);transition:width .6s ease}.meter i.ready{background:var(--okBar)}.meter i.near{background:var(--sun)}
+.lvl{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-right:6px}
+.lvl.ready{background:var(--okBg);color:var(--okInk)}.lvl.near{background:var(--sun);color:var(--plum)}.lvl.build{background:color-mix(in srgb,var(--coral) 20%,var(--card));color:var(--coralD)}
+ul.rd{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:12px}
+ul.rd li{display:flex;gap:12px;align-items:flex-start}
+ul.rd b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+ul.rd li.ok b{background:var(--okBg);color:var(--okInk)}ul.rd li.no b{background:var(--coral);color:#fff}
+ul.rd strong{font-weight:500}ul.rd p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.how h2{margin-bottom:10px}.how ol{margin:14px 0;padding-left:1.4em;display:grid;gap:10px}.how li::marker{color:var(--coral);font-weight:700}.how p{margin:0 0 10px}
+@media(max-width:600px){.top .in{grid-template-columns:1fr}.door{display:none}.opts,.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div>
+      <div class="langs" id="langs" role="group" aria-label="Language"></div>
+      <h1 id="t-title">Find the right financing for your business</h1>
+      <p class="lede" id="t-lede">Nine quick questions. One clear answer: which programme fits, how a lender will see you, and what to bring.</p>
+    </div>
+    <svg class="door" viewBox="0 0 120 170" aria-hidden="true">
+      <defs><linearGradient id="lt" x1="0" x2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset="1" stop-color="#ffc24b"/></linearGradient></defs>
+      <path d="M8 168 L112 168 L96 150 L24 150Z" fill="#ffc24b" opacity=".45"/>
+      <rect x="18" y="10" width="84" height="142" rx="6" fill="#2b2140"/>
+      <rect x="24" y="16" width="72" height="134" rx="3" fill="url(#lt)"/>
+      <g class="leaf" id="leaf"><rect x="22" y="14" width="76" height="138" rx="3" fill="#fff4ec"/><rect x="32" y="26" width="56" height="50" rx="3" fill="none" stroke="#e8553a" stroke-width="3"/><rect x="32" y="88" width="56" height="50" rx="3" fill="none" stroke="#e8553a" stroke-width="3"/><circle cx="86" cy="84" r="4.5" fill="#2b2140"/></g>
+    </svg>
+  </div>
+</header>
+<main>
+  <section class="card" id="app" aria-live="polite"></section>
+  <p class="note" id="t-note"></p>
+  <details id="cfg">
+    <summary id="t-settings">Programme data (rules as settings)</summary>
+    <p class="note" id="t-settingsHelp" style="margin:0 0 10px"></p>
+    <textarea id="json" spellcheck="false" aria-label="Programme data JSON"></textarea>
+    <div class="row"><button class="btn" id="apply" type="button">Apply</button><span class="msg" id="msg"></span></div>
+  </details>
+  <section class="card how" id="how" style="margin-top:18px" aria-labelledby="how-h"></section>
+</main>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Country data: programmes, routing rules and lender-readiness checks (swap per country, no code changes) ---------- */
+let DATA={
+ country:"Jamaica",
+ asOf:"December 2026 — seed data from public reports; confirm with DBJ",
+ programmes:{
+  orbit:{name:"ORBIT business loan",type:"loan",where:"JN Bank, JMMB, First Global Bank or NCB",desc:{en:"Affordable DBJ-backed business loans for MSMEs in priority sectors, paid out through partner banks. Collateral-free up to J$30M in priority sectors, and can come with an energy audit grant.",fr:"Prêts abordables soutenus par la DBJ pour les MPME des secteurs prioritaires, versés par des banques partenaires. Sans garantie jusqu'à 30 M J$ dans les secteurs prioritaires, avec possibilité de subvention d'audit énergétique.",ht:"Prè abòdab DBJ sipòte pou ti ak mwayen biznis nan sektè prioritè, ki pase nan bank patnè yo. San garanti jiska J$30M nan sektè prioritè, e li ka vini ak yon sibvansyon pou odit enèji.",es:"Préstamos asequibles respaldados por el DBJ para mipymes en sectores prioritarios, a través de bancos aliados. Sin garantía hasta J$30M en sectores prioritarios, y puede incluir una subvención de auditoría energética."}},
+  m5:{name:"M5 Business Recovery Programme",type:"loan",where:"Partner lenders including JN Bank, JMMB, NCB, VM Building Society and Barita",desc:{en:"Recovery financing for businesses hit by Hurricane Melissa: loans of up to J$50M at 8%, through partner banks. DBJ can provide collateral support of up to 80%, so a damaged or lost building doesn't stop the loan.",fr:"Financement de relance pour les entreprises touchées par l'ouragan Melissa : prêts jusqu'à 50 M J$ à 8 %, via des banques partenaires. La DBJ peut couvrir jusqu'à 80 % des garanties, pour qu'un bâtiment endommagé ou perdu ne bloque pas le prêt.",ht:"Finansman rekiperasyon pou biznis siklòn Melissa frape: prè jiska J$50M a 8%, atravè bank patnè yo. DBJ ka bay sipò garanti jiska 80%, pou yon bilding ki domaje oswa ki pèdi pa bloke prè a.",es:"Financiamiento de recuperación para negocios afectados por el huracán Melissa: préstamos de hasta J$50M al 8 %, a través de bancos aliados. El DBJ puede cubrir hasta el 80 % de la garantía, para que un edificio dañado o perdido no impida el préstamo."}},
+  restore:{name:"MSME Restoration Grant (FASST Biz or Tools of Trade)",type:"grant",where:"Ministry of Industry, Investment and Commerce (MIIC): apply at melissabizrelief.miic.gov.jm, help line (658) 207-6791",link:"https://melissabizrelief.miic.gov.jm/",desc:{en:"Government grant for businesses hit by Hurricane Melissa. FASST Biz helps registered or semi-formal micro and small businesses repair premises or replace equipment; Tools of Trade replaces tools for self-employed tradespeople. Not a loan: the grant pays approved suppliers for you.",fr:"Subvention publique pour les entreprises touchées par l'ouragan Melissa. FASST Biz aide les micro et petites entreprises enregistrées ou semi-formelles à réparer leurs locaux ou remplacer leur équipement ; Tools of Trade remplace les outils des artisans indépendants. Ce n'est pas un prêt : la subvention paie directement des fournisseurs agréés.",ht:"Sibvansyon gouvènman pou biznis siklòn Melissa frape. FASST Biz ede mikwo ak ti biznis ki anrejistre oswa semi-fòmèl repare lokal yo oswa ranplase ekipman; Tools of Trade ranplase zouti pou moun k ap travay pou tèt yo. Se pa yon prè: sibvansyon an peye founisè ki apwouve yo pou ou.",es:"Subvención del gobierno para negocios afectados por el huracán Melissa. FASST Biz ayuda a micro y pequeños negocios registrados o semiformales a reparar locales o reponer equipos; Tools of Trade repone herramientas a trabajadores por cuenta propia. No es un préstamo: la subvención paga directamente a proveedores aprobados."}},
+  gemini:{name:"GEMINI+",type:"soon",where:"DBJ and JBDC",link:"https://www.dbjgemini.com",desc:{en:"DBJ and JBDC are revamping this assessment and coaching programme, which helps businesses get organised and loan-ready. No relaunch date has been announced, so ask JBDC whether it's open. In the pilot, businesses paid part of the cost.",fr:"La DBJ et la JBDC remanient ce programme d'évaluation et d'accompagnement qui aide les entreprises à s'organiser et à se préparer à un prêt. Aucune date de relance n'a été annoncée : demandez à la JBDC s'il est ouvert. Pendant le projet pilote, les entreprises payaient une partie du coût.",ht:"DBJ ak JBDC ap refè pwogram evalyasyon ak akonpayman sa a, ki ede biznis yo òganize epi prepare pou yon prè. Pa gen dat relansman ki anonse, kidonk mande JBDC si li louvri. Pandan pwojè pilòt la, biznis yo te peye yon pati nan pri a.",es:"El DBJ y la JBDC están renovando este programa de evaluación y acompañamiento que ayuda a los negocios a organizarse y prepararse para un préstamo. No se ha anunciado fecha de relanzamiento: pregunte a la JBDC si está abierto. En el piloto, los negocios pagaban parte del costo."}},
+  jbdc:{name:"JBDC business support",type:"advice",where:"Jamaica Business Development Corporation (JBDC), through its Small Business Development Centres islandwide",link:"https://www.jbdc.net",desc:{en:"Business advice and development programmes from JBDC, the government's small business agency, to help you register, set up simple records and get loan-ready.",fr:"Conseils et programmes de développement de la JBDC, l'agence publique pour les petites entreprises, pour vous aider à vous enregistrer, tenir des comptes simples et vous préparer à un prêt.",ht:"Konsèy ak pwogram devlopman JBDC, ajans gouvènman an pou ti biznis, pou ede w anrejistre, kenbe kont senp epi prepare pou yon prè.",es:"Asesoría y programas de desarrollo de la JBDC, la agencia del gobierno para pequeños negocios, para ayudarle a registrarse, llevar registros sencillos y prepararse para un préstamo."}},
+  ignite:{name:"IGNITE",type:"support",where:"DBJ partners such as JBDC, JMEA and TIC at UTech",desc:{en:"Hands-on capacity building for micro and small businesses through DBJ partner organisations.",fr:"Renforcement des capacités pour les micro et petites entreprises via les organisations partenaires de la DBJ.",ht:"Fòmasyon pratik pou mikwo ak ti biznis atravè òganizasyon patnè DBJ yo.",es:"Fortalecimiento práctico para micro y pequeñas empresas a través de organizaciones aliadas del DBJ."}},
+  bigee:{name:"BIGEE",type:"grant",where:"DBJ BIGEE programme",link:"https://thinkbigee.com",desc:{en:"DBJ innovation programme with grants and support for startups and innovative businesses.",fr:"Programme d'innovation de la DBJ avec subventions et soutien pour les startups et entreprises innovantes.",ht:"Pwogram inovasyon DBJ ak sibvansyon ak sipò pou startup ak biznis inovatif.",es:"Programa de innovación del DBJ con subvenciones y apoyo para startups y negocios innovadores."}},
+  loanready:{name:"Agricultural Sector Financial Literacy and Inclusion Training",type:"support",where:"RADA or the Jamaica Agricultural Society (JAS)",desc:{en:"DBJ training with RADA and JAS that prepares farmers to borrow, including help writing a bankable business plan.",fr:"Formation de la DBJ avec RADA et la JAS qui prépare les agriculteurs à emprunter, avec de l'aide pour rédiger un plan d'affaires finançable.",ht:"Fòmasyon DBJ ak RADA ak JAS ki prepare kiltivatè pou prete lajan, ak èd pou ekri yon plan biznis bank ka finanse.",es:"Capacitación del DBJ con RADA y la JAS que prepara a los agricultores para pedir préstamos, con ayuda para escribir un plan de negocio financiable."}},
+  afi:{name:"DBJ-backed business loan",type:"loan",where:"Your bank or credit union, if it's a DBJ approved financial institution",desc:{en:"DBJ lends money wholesale to banks, credit unions and microfinance institutions, which lend it on to businesses. Ask your bank which DBJ-funded loans fit your business.",fr:"La DBJ prête en gros aux banques, coopératives de crédit et institutions de microfinance, qui prêtent ensuite aux entreprises. Demandez à votre banque quels prêts financés par la DBJ conviennent à votre entreprise.",ht:"DBJ prete lajan an gwo bay bank, koperativ kredi ak enstitisyon mikwofinans, ki prete l bay biznis yo. Mande bank ou ki prè DBJ finanse ki bon pou biznis ou.",es:"El DBJ presta al por mayor a bancos, cooperativas y microfinancieras, que a su vez prestan a los negocios. Pregunte a su banco qué préstamos financiados por el DBJ le convienen."}},
+  guarantee:{name:"DBJ loan guarantee",type:"guarantee",where:"Ask your bank (a DBJ partner)",desc:{en:"DBJ partially guarantees your loan so a lender can say yes with less collateral.",fr:"La DBJ garantit une partie de votre prêt pour que le prêteur accepte avec moins de garanties.",ht:"DBJ garanti yon pati nan prè w la pou enstitisyon an ka di wi menm si w gen mwens garanti.",es:"El DBJ garantiza parte de su préstamo para que el banco apruebe con menos garantía."}},
+  mfi:{name:"Microfinance loan",type:"loan",where:"A DBJ-supported microfinance institution",desc:{en:"Small loans through DBJ-supported microfinance institutions: quicker, with lighter paperwork.",fr:"Petits prêts via des institutions de microfinance soutenues par la DBJ : plus rapides, moins de paperasse.",ht:"Ti prè atravè enstitisyon mikwofinans DBJ sipòte: pi vit, mwens papye.",es:"Préstamos pequeños a través de microfinancieras apoyadas por el DBJ: más rápidos y con menos trámites."}}
+ },
+ rules:[
+  {if:{need:["hurricane"],reg:["no"]},best:"restore",also:"m5",why:"wHurNew"},
+  {if:{need:["hurricane"]},best:"m5",also:"restore",why:"wHur"},
+  {if:{reg:["no"]},best:"jbdc",also:"gemini",why:"wReady"},
+  {if:{stage:["idea"]},best:"jbdc",also:"gemini",why:"wReady"},
+  {if:{blocker:["start"],stage:["lt1"]},best:"jbdc",also:"gemini",why:"wReady"},
+  {if:{need:["training"]},best:"jbdc",also:"gemini",why:"wTrain"},
+  {if:{sector:["agri"]},best:"loanready",also:"orbit",why:"wAgri"},
+  {if:{need:["energy"],sector:["manu","creative"]},best:"orbit",also:"guarantee",why:"wEnergy"},
+  {if:{sector:["manu","creative"]},best:"orbit",also:"afi",why:"wDef"},
+  {if:{amount:["a1"],revenue:["lt15","unsure"]},best:"mfi",also:"afi",why:"wMicro"},
+  {if:{},best:"afi",also:"mfi",why:"wBank"}
+ ],
+ guaranteeWhen:{blocker:["collateral"]},
+ /* What a credit officer checks. Each item fails when the answers match failWhen. */
+ readiness:[
+  {id:"reg",failWhen:{reg:["no"]}},
+  {id:"track",failWhen:{stage:["idea","lt1"]}},
+  {id:"cash",failWhen:{bank:["some","cash"]}},
+  {id:"coll",failWhen:{blocker:["collateral"]}},
+  {id:"credit",failWhen:{blocker:["credit","first"]}}
+ ],
+ /* Partner lenders and the programmes each one offers. Used for "which bank do you use?" */
+ lenders:[
+  {id:"jn",name:"JN Bank",offers:["m5","orbit","afi"]},
+  {id:"jmmb",name:"JMMB Bank",offers:["m5","orbit","afi"]},
+  {id:"ncb",name:"NCB",offers:["m5","orbit","afi"]},
+  {id:"fgb",name:"First Global Bank",offers:["orbit","afi"]},
+  {id:"vmbs",name:"VM Building Society",offers:["m5","afi"]},
+  {id:"barita",name:"Barita",offers:["m5","afi"]}
+ ],
+ notReady:"jbdc"
+};
+
+/* ---------- Words, in four languages ---------- */
+const Q=["sector","stage","reg","revenue","bank","lender","need","amount","blocker"];
+const OPTS={sector:["food","retail","agri","manu","tour","creative","transport","tech","other"],stage:["idea","lt1","y1","y3","y6","y10"],reg:["yes","no"],revenue:["lt15","m16","m26","gt50","unsure"],bank:["all","some","cash"],lender:["jn","jmmb","ncb","fgb","vmbs","barita","cu","otherb","nobank"],need:["equip","stock","hurricane","energy","grow","training"],amount:["a1","m1","m5","gt25"],blocker:["collateral","credit","first","start","none"]};
+const L={
+en:{name:"English",how:{t:"How the Financing Finder decides, in plain language",i:"The finder checks your answers against these rules, from top to bottom. The first rule that fits gives you your best match.",s:["Hurricane damage and the business isn't registered: you're pointed to the MSME Restoration Grant first, because it's a grant, not a loan.","Hurricane damage and the business is registered: you're pointed to the M5 Business Recovery Programme, with the Restoration Grant as a backup.","The business isn't registered yet, or it's still an idea: you're pointed to JBDC business support to get registered and loan-ready first. GEMINI+ is shown as a backup while its relaunch is pending.","Under a year in business and you don't know where to start: JBDC business support first.","You asked for training or business help: JBDC business support.","Farming: the DBJ, RADA and JAS financial literacy training first, then an ORBIT loan.","Manufacturing or creative businesses: an ORBIT loan, DBJ's programme for its focus sectors.","Energy or solar in an ORBIT sector: an ORBIT loan.","Small loans: if your business makes under J$15M a year (or you're not sure) and you need less than J$1M, you're pointed to microfinance first. For small amounts, microfinance is faster and asks for less paperwork than a bank.","Everyone else: a DBJ-backed loan through your own bank or credit union."],g:"No collateral: we also tell you to ask about a DBJ loan guarantee, and what it usually takes to qualify (12 months in business, tax compliance and a good repayment record).",r:"Readiness score: we check five things lenders look for: registration, at least a year in business, sales going through the bank, collateral, and credit history."},title:"Find the right financing for your business",lede:"Nine quick questions. One clear answer: which programme fits, how a lender will see you, and what to bring.",start:"Start",back:"Back",step:"Question {n} of {t}",best:"Your best fit",where:"Where to go",say:"What to say when you walk in",sayTpl:"“I'd like to apply for {p}. What do you need from me?”",docs:"Bring these documents",also:"Also consider",notready:"Not ready for a loan yet?",guaranteeTip:"No collateral or credit history? Ask the lender specifically about a DBJ loan guarantee. It can cover up to 80% of a small business loan.",copy:"Copy summary",copied:"Copied",wa:"Send by WhatsApp",json:"Copy as data (JSON)",restart:"Start over",visit:"Visit site",note:"Prototype built at Claude Impact Lab Kingston. Not an official DBJ service. Programme details change: confirm with the institution.",settings:"Programme data (rules as settings)",settingsHelp:"Each country can paste its own programmes, rules and readiness checks here. No code changes.",apply:"Apply",ok:"Applied.",bad:"That data couldn't be read. Check the JSON.",
+types:{loan:"Loan",grant:"Grant",support:"Free business support",guarantee:"Loan guarantee",advice:"Business support",soon:"Relaunch coming"},
+yours:"Good news: {b}, your own bank, offers {p}. Ask your business banker for it by name.",notYours:"{b} isn't on our partner list for {p}. Ask them anyway, or go to one of these partners:",noBank:"You'll need a bank account for this. Opening one at a partner bank also starts your track record. Partners:",otherBank:"Ask your own bank or credit union first. If they don't offer {p}, go to one of these partners:",
+intro:"Answer honestly. There are no wrong answers, and nothing you type leaves this phone unless you share it.",
+rd:"How a lender will see you",rdLead:"{n} of {t} things lenders look for are already in place.",rdFix:"To do",lv:{ready:"Ready to apply",near:"Nearly there",build:"Build first"},
+r:{reg:{ok:"Registered business",no:"Not registered yet",fix:"Register the business with the Companies Office of Jamaica. Lenders need to see a registered business."},track:{ok:"Over a year of trading",no:"Less than a year of trading",fix:"Start small: a microfinance loan, or business support from JBDC, builds the track record banks want to see."},cash:{ok:"Sales show up in the bank",no:"Sales mostly outside the bank",fix:"Deposit all your sales into one business account for the next 3–6 months. That becomes your proof of cash flow."},coll:{ok:"Collateral: no issue raised",no:"No collateral",fix:"Ask your bank about a DBJ loan guarantee. It can cover up to 80% of a small business loan. To qualify, you'll usually need at least 12 months in business, tax compliance (a TCC) and a good repayment record."},credit:{ok:"Some borrowing history",no:"Little or no credit history",fix:"Check your credit report and pay any small loan or hire purchase on time. A small microfinance loan repaid well builds history quickly."}},
+q:{sector:"What does your business do?",stage:"How long have you been operating?",reg:"Is the business registered?",revenue:"About how much does it make in a year?",bank:"Do your proceeds of sales go into a business account?",lender:"Which bank or credit union does the business use?",need:"What do you need the money for?",amount:"Roughly how much do you need?",blocker:"What's in the way right now?"},
+o:{food:"Food & baking",retail:"Retail / shop",agri:"Farming & agriculture",manu:"Manufacturing",tour:"Tourism & hospitality",creative:"Creative & entertainment",transport:"Transport",tech:"Tech",other:"Something else",idea:"Still an idea",lt1:"Under 1 year",y1:"1–2 years",y3:"3–5 years",y6:"6–10 years",y10:"Over 10 years",yes:"Yes, registered (BRN or company)",no:"Not yet",lt15:"Under J$15M",m16:"J$16M–25M",m26:"J$26M–50M",gt50:"Over J$50M",unsure:"Not sure",all:"Yes, most of them",some:"Some of them",cash:"No, mostly cash",cu:"A credit union",otherb:"Another bank",nobank:"No bank account",equip:"Equipment",stock:"Stock or working capital",hurricane:"Repairs after Hurricane Melissa",energy:"Energy or solar",grow:"A new product or market",training:"Training or business help",m1:"J$1M–5M",m5:"J$5M–25M",gt25:"Over J$25M",a1:"Under J$1M",collateral:"No collateral",credit:"No credit history",first:"Never had a business loan",start:"Don't know where to start",none:"Nothing — I want the best rate"},
+d:{id:"Valid government ID and TRN",addr:"Proof of address",brn:"Business registration (BRN or incorporation certificate)",tcc:"Tax Compliance Certificate (TCC)",register:"If you can, register the business (Companies Office of Jamaica)",bank:"3–6 months of bank statements",accts:"Financial statements or simple monthly accounts",sales:"Your sales book or receipts, if most sales are in cash",plan:"A short note on what the money is for",quotes:"Quotes or invoices for what you're buying",damage:"Photos of the damage and any insurance or assessment report",farmer:"RADA farmer registration"},
+w:{wHurNew:"Your business was hit by the hurricane but isn't registered yet, so a grant is the quickest door.",wHur:"Your business was hit by Hurricane Melissa, and this programme exists for exactly that.",wReady:"You're not loan-ready yet, and that's fine. Start here: get registered and set up simple records, which is what lenders look for.",wAgri:"Farmers get training first that makes the loan easier to get.",wTech:"You're building something innovative, which is what this programme backs.",wTrain:"You asked for business help, and this is where to get it.",wEnergy:"Energy and solar projects can be financed here, with an energy audit grant on top.",wMicro:"For a small amount, microfinance is faster and asks for less paperwork than a bank.",wBank:"Your business is established. Its best route is a DBJ-backed loan through your own bank or credit union, which lends DBJ money on to businesses.",wDef:"Your business is established and needs growth money, which is what this loan is for."}},
+fr:{name:"Français",how:{t:"Comment l'outil décide, en langage simple",i:"L'outil compare vos réponses à ces règles, dans l'ordre. La première règle qui correspond donne votre meilleure option.",s:["Dégâts de l'ouragan, entreprise non enregistrée : on vous oriente d'abord vers la subvention de restauration des MPME, car c'est une subvention, pas un prêt.","Dégâts de l'ouragan, entreprise enregistrée : on vous oriente vers le programme de relance M5, avec la subvention de restauration en second choix.","Entreprise pas encore enregistrée, ou encore une idée : on vous oriente vers l'accompagnement de la JBDC pour vous enregistrer et vous préparer à un prêt. GEMINI+ apparaît en second choix en attendant sa relance.","Moins d'un an d'activité et vous ne savez pas par où commencer : l'accompagnement de la JBDC d'abord.","Vous cherchez une formation ou un accompagnement : l'accompagnement de la JBDC.","Agriculture : d'abord la formation financière de la DBJ, de RADA et de la JAS, puis un prêt ORBIT.","Fabrication ou création : un prêt ORBIT, le programme de la DBJ pour ses secteurs prioritaires.","Énergie ou solaire dans un secteur ORBIT : un prêt ORBIT.","Petits prêts : si votre entreprise fait moins de 15 M J$ par an (ou si vous ne savez pas) et que vous avez besoin de moins de 1 M J$, on vous oriente d'abord vers la microfinance. Pour de petits montants, elle est plus rapide et demande moins de papiers qu'une banque.","Tous les autres cas : un prêt soutenu par la DBJ auprès de votre banque ou coopérative de crédit."],g:"Pas de garantie : on vous conseille aussi de demander une garantie de prêt de la DBJ, et ce qu'il faut en général pour y avoir droit (12 mois d'activité, être en règle avec les impôts et un bon historique de remboursement).",r:"Score de préparation : on vérifie cinq choses que regardent les prêteurs : l'enregistrement, au moins un an d'activité, des ventes qui passent par la banque, les garanties et l'historique de crédit."},title:"Trouvez le bon financement pour votre entreprise",lede:"Neuf questions rapides. Une réponse claire : le programme qui vous convient, comment un prêteur vous verra et quoi apporter.",start:"Commencer",back:"Retour",step:"Question {n} sur {t}",best:"Votre meilleure option",where:"Où aller",say:"Quoi dire en arrivant",sayTpl:"« Je voudrais faire une demande pour {p}. Que dois-je vous fournir ? »",docs:"Apportez ces documents",also:"À considérer aussi",notready:"Pas encore prêt pour un prêt ?",guaranteeTip:"Pas de garantie ni d'historique de crédit ? Demandez au prêteur une garantie de prêt de la DBJ. Elle peut couvrir jusqu'à 80 % d'un prêt aux petites entreprises.",copy:"Copier le résumé",copied:"Copié",wa:"Envoyer par WhatsApp",json:"Copier les données (JSON)",restart:"Recommencer",visit:"Voir le site",note:"Prototype créé au Claude Impact Lab de Kingston. Ce n'est pas un service officiel de la DBJ. Les programmes évoluent : vérifiez auprès de l'institution.",settings:"Données des programmes (règles en paramètres)",settingsHelp:"Chaque pays peut coller ici ses propres programmes, règles et critères de préparation, sans modifier le code.",apply:"Appliquer",ok:"Appliqué.",bad:"Données illisibles. Vérifiez le JSON.",
+types:{loan:"Prêt",grant:"Subvention",support:"Accompagnement gratuit",guarantee:"Garantie de prêt",advice:"Accompagnement d'entreprise",soon:"Relance prochaine"},
+yours:"Bonne nouvelle : {b}, votre propre banque, propose {p}. Demandez-le par son nom à votre conseiller.",notYours:"{b} ne figure pas dans notre liste de partenaires pour {p}. Demandez-leur quand même, ou allez chez l'un de ces partenaires :",noBank:"Il vous faut un compte bancaire. En ouvrir un chez une banque partenaire commence aussi votre historique. Partenaires :",otherBank:"Demandez d'abord à votre banque ou coopérative de crédit. Si elle ne propose pas {p}, allez chez l'un de ces partenaires :",
+intro:"Répondez franchement. Il n'y a pas de mauvaise réponse, et rien ne quitte ce téléphone sauf si vous le partagez.",
+rd:"Comment un prêteur vous verra",rdLead:"{n} sur {t} éléments recherchés par les prêteurs sont déjà en place.",rdFix:"À faire",lv:{ready:"Prêt à déposer",near:"Presque prêt",build:"À construire d'abord"},
+r:{reg:{ok:"Entreprise enregistrée",no:"Pas encore enregistrée",fix:"Enregistrez l'entreprise auprès du Companies Office of Jamaica. Les prêteurs doivent voir une entreprise enregistrée."},track:{ok:"Plus d'un an d'activité",no:"Moins d'un an d'activité",fix:"Commencez petit : un prêt de microfinance, ou l'accompagnement de la JBDC, crée l'historique que les banques veulent voir."},cash:{ok:"Les ventes passent par la banque",no:"Ventes surtout hors banque",fix:"Déposez toutes vos ventes sur un seul compte professionnel pendant 3 à 6 mois. Ce sera votre preuve de trésorerie."},coll:{ok:"Garantie : aucun problème signalé",no:"Pas de garantie",fix:"Demandez à votre banque une garantie de prêt de la DBJ. Elle peut couvrir jusqu'à 80 % d'un prêt aux petites entreprises. Pour y avoir droit, il faut en général au moins 12 mois d'activité, être en règle avec les impôts (TCC) et avoir un bon historique de remboursement."},credit:{ok:"Un historique d'emprunt",no:"Peu ou pas d'historique de crédit",fix:"Consultez votre rapport de crédit et remboursez à temps tout petit crédit. Un petit prêt de microfinance bien remboursé crée vite un historique."}},
+q:{sector:"Que fait votre entreprise ?",stage:"Depuis combien de temps êtes-vous en activité ?",reg:"L'entreprise est-elle enregistrée ?",revenue:"Quel est votre chiffre d'affaires annuel environ ?",bank:"Le produit de vos ventes va-t-il sur un compte professionnel ?",lender:"Quelle banque ou coopérative de crédit utilise l'entreprise ?",need:"Pour quoi avez-vous besoin d'argent ?",amount:"De combien avez-vous besoin environ ?",blocker:"Qu'est-ce qui vous bloque en ce moment ?"},
+o:{food:"Alimentation et boulangerie",retail:"Commerce / boutique",agri:"Agriculture",manu:"Fabrication",tour:"Tourisme et hôtellerie",creative:"Création et divertissement",transport:"Transport",tech:"Technologie",other:"Autre chose",idea:"Encore une idée",lt1:"Moins d'un an",y1:"1 à 2 ans",y3:"3 à 5 ans",y6:"6 à 10 ans",y10:"Plus de 10 ans",yes:"Oui, enregistrée",no:"Pas encore",lt15:"Moins de 15 M J$",m16:"16–25 M J$",m26:"26–50 M J$",gt50:"Plus de 50 M J$",unsure:"Je ne sais pas",all:"Oui, presque tout",some:"Une partie",cash:"Non, surtout en espèces",cu:"Une coopérative de crédit",otherb:"Une autre banque",nobank:"Pas de compte bancaire",equip:"Équipement",stock:"Stock ou fonds de roulement",hurricane:"Réparations après l'ouragan Melissa",energy:"Énergie ou solaire",grow:"Nouveau produit ou marché",training:"Formation ou accompagnement",m1:"1–5 M J$",m5:"5–25 M J$",gt25:"Plus de 25 M J$",a1:"Moins de 1 M J$",collateral:"Pas de garantie",credit:"Pas d'historique de crédit",first:"Jamais eu de prêt professionnel",start:"Je ne sais pas par où commencer",none:"Rien, je veux le meilleur taux"},
+d:{id:"Pièce d'identité valide et TRN",addr:"Justificatif de domicile",brn:"Enregistrement de l'entreprise (BRN ou certificat de constitution)",tcc:"Certificat de conformité fiscale (TCC)",register:"Si possible, enregistrez l'entreprise (Companies Office of Jamaica)",bank:"3 à 6 mois de relevés bancaires",accts:"États financiers ou comptes mensuels simples",sales:"Votre cahier de ventes ou vos reçus, si vous vendez surtout en espèces",plan:"Une courte note sur l'usage de l'argent",quotes:"Devis ou factures pour vos achats",damage:"Photos des dégâts et tout rapport d'assurance ou d'évaluation",farmer:"Enregistrement d'agriculteur auprès de RADA"},
+w:{wHurNew:"Votre entreprise a été touchée par l'ouragan mais n'est pas encore enregistrée : une subvention est la porte la plus rapide.",wHur:"Votre entreprise a été touchée par l'ouragan Melissa, et ce programme existe exactement pour cela.",wReady:"Vous n'êtes pas encore prêt pour un prêt, et ce n'est pas grave. Commencez ici : enregistrez-vous et tenez des comptes simples, c'est ce que regardent les prêteurs.",wAgri:"Les agriculteurs suivent d'abord une formation qui facilite l'obtention du prêt.",wTech:"Vous développez quelque chose d'innovant, exactement ce que ce programme soutient.",wTrain:"Vous cherchez un accompagnement : c'est ici qu'il se trouve.",wEnergy:"Les projets d'énergie et de solaire peuvent être financés ici, avec en plus une subvention d'audit énergétique.",wMicro:"Pour un petit montant, la microfinance est plus rapide et demande moins de papiers qu'une banque.",wBank:"Votre entreprise est établie. La meilleure voie est un prêt soutenu par la DBJ auprès de votre banque ou coopérative de crédit, qui prête l'argent de la DBJ aux entreprises.",wDef:"Votre entreprise est établie et a besoin de fonds pour grandir : c'est le rôle de ce prêt."}},
+ht:{name:"Kreyòl",how:{t:"Kijan zouti a deside, nan lang senp",i:"Zouti a konpare repons ou yo ak règ sa yo, youn apre lòt. Premye règ ki koresponn lan bay pi bon chwa w.",s:["Domaj siklòn, biznis la pa anrejistre: nou voye w sou Sibvansyon Restorasyon MSME an premye, paske se yon sibvansyon, se pa yon prè.","Domaj siklòn, biznis la anrejistre: nou voye w sou Pwogram Rekiperasyon M5, ak Sibvansyon Restorasyon an kòm dezyèm chwa.","Biznis la poko anrejistre, oswa se toujou yon lide: nou voye w sou sipò biznis JBDC pou w anrejistre epi pare pou yon prè anvan. GEMINI+ parèt kòm dezyèm chwa pandan n ap tann relansman li.","Mwens pase yon an ap travay e ou pa konn kote pou kòmanse: sipò biznis JBDC an premye.","Ou mande fòmasyon oswa èd biznis: sipò biznis JBDC.","Agrikilti: fòmasyon finansye DBJ, RADA ak JAS an premye, apre sa yon prè ORBIT.","Fabrikasyon oswa atizay: yon prè ORBIT, pwogram DBJ pou sektè prioritè li yo.","Enèji oswa solè nan yon sektè ORBIT: yon prè ORBIT.","Ti prè: si biznis ou fè mwens pase J$15M pa ane (oswa ou pa sèten) e ou bezwen mwens pase J$1M, nou voye w sou mikwofinans an premye. Pou ti kantite lajan, li pi rapid e li mande mwens papye pase yon bank.","Tout lòt ka: yon prè DBJ sipòte nan pwòp bank oswa koperativ kredi ou."],g:"Pa gen garanti: nou di w tou pou mande yon garanti prè DBJ, ak sa ou anjeneral bezwen pou kalifye (12 mwa ap travay, konfòmite taks ak yon bon istwa peman).",r:"Nòt preparasyon: nou tcheke senk bagay enstitisyon prè yo gade: anrejistreman, omwen yon an ap travay, lavant ki pase nan bank, garanti ak istwa kredi."},title:"Jwenn bon finansman pou biznis ou",lede:"Nèf ti kesyon. Yon repons klè: ki pwogram ki bon pou ou, kijan yon enstitisyon prè ap wè w, ak sa pou w pote.",start:"Kòmanse",back:"Retounen",step:"Kesyon {n} sou {t}",best:"Pi bon chwa pou ou",where:"Ki kote pou w ale",say:"Sa pou w di lè w rive",sayTpl:"«Mwen ta renmen aplike pou {p}. Ki sa ou bezwen nan men m?»",docs:"Pote dokiman sa yo",also:"Gade tou",notready:"Ou poko pare pou yon prè?",guaranteeTip:"Ou pa gen garanti oswa istwa kredi? Mande enstitisyon an pou yon garanti prè DBJ. Li ka kouvri jiska 80% yon prè pou ti biznis.",copy:"Kopye rezime a",copied:"Kopye",wa:"Voye pa WhatsApp",json:"Kopye done yo (JSON)",restart:"Rekòmanse",visit:"Vizite sit la",note:"Pwototip ki fèt nan Claude Impact Lab Kingston. Se pa yon sèvis ofisyèl DBJ. Pwogram yo ka chanje: verifye ak enstitisyon an.",settings:"Done pwogram yo (règ kòm paramèt)",settingsHelp:"Chak peyi ka kole pwòp pwogram, règ ak kritè preparasyon li isit la, san chanje kòd la.",apply:"Aplike",ok:"Aplike.",bad:"Nou pa ka li done sa yo. Tcheke JSON nan.",
+types:{loan:"Prè",grant:"Sibvansyon",support:"Sipò biznis gratis",guarantee:"Garanti prè",advice:"Sipò biznis",soon:"Ap relanse byento"},
+yours:"Bon nouvèl: {b}, pwòp bank ou, ofri {p}. Mande konseye biznis ou li pa non.",notYours:"{b} pa sou lis patnè nou pou {p}. Mande yo kanmenm, oswa ale kote youn nan patnè sa yo:",noBank:"Ou pral bezwen yon kont bank pou sa. Lè w louvri youn nan yon bank patnè, sa kòmanse istwa ou tou. Patnè yo:",otherBank:"Mande pwòp bank oswa koperativ kredi ou an premye. Si yo pa ofri {p}, ale kote youn nan patnè sa yo:",
+intro:"Reponn onètman. Pa gen move repons, e anyen pa kite telefòn sa a si w pa pataje l.",
+rd:"Kijan yon enstitisyon prè ap wè w",rdLead:"{n} sou {t} bagay enstitisyon prè yo gade deja anplas.",rdFix:"Sa pou w fè",lv:{ready:"Pare pou aplike",near:"Prèske pare",build:"Bati an premye"},
+r:{reg:{ok:"Biznis anrejistre",no:"Poko anrejistre",fix:"Anrejistre biznis la nan Companies Office of Jamaica. Enstitisyon prè yo bezwen wè yon biznis anrejistre."},track:{ok:"Plis pase yon an ap travay",no:"Mwens pase yon an ap travay",fix:"Kòmanse piti: yon prè mikwofinans, oswa sipò biznis JBDC, ap bati istwa bank yo vle wè a."},cash:{ok:"Lavant yo parèt nan bank",no:"Lavant yo sitou deyò bank",fix:"Depoze tout lavant ou yo nan yon sèl kont biznis pandan 3 a 6 mwa. Se sa k ap prèv lajan k ap antre."},coll:{ok:"Garanti: pa gen pwoblèm",no:"Pa gen garanti",fix:"Mande bank ou pou yon garanti prè DBJ. Li ka kouvri jiska 80% yon prè pou ti biznis. Pou w kalifye, anjeneral ou bezwen omwen 12 mwa ap travay, konfòmite taks (yon TCC) ak yon bon istwa peman."},credit:{ok:"Gen kèk istwa kredi",no:"Pa gen oswa gen ti kras istwa kredi",fix:"Tcheke rapò kredi ou, epi peye nenpòt ti prè alè. Yon ti prè mikwofinans ou peye byen bati istwa vit."}},
+q:{sector:"Ki sa biznis ou fè?",stage:"Depi konbyen tan w ap travay?",reg:"Èske biznis la anrejistre?",revenue:"Apeprè konbyen li fè chak ane?",bank:"Èske lajan lavant ou yo ale nan yon kont biznis?",lender:"Ki bank oswa koperativ kredi biznis la itilize?",need:"Pou ki sa w bezwen lajan an?",amount:"Apeprè konbyen w bezwen?",blocker:"Ki sa k bloke w kounye a?"},
+o:{food:"Manje ak boulanjri",retail:"Komès / boutik",agri:"Agrikilti",manu:"Fabrikasyon",tour:"Touris ak otèl",creative:"Atizay ak divètisman",transport:"Transpò",tech:"Teknoloji",other:"Lòt bagay",idea:"Se toujou yon lide",lt1:"Mwens pase 1 an",y1:"1 a 2 an",y3:"3 a 5 an",y6:"6 a 10 an",y10:"Plis pase 10 an",yes:"Wi, li anrejistre",no:"Poko",lt15:"Mwens pase J$15M",m16:"J$16M–25M",m26:"J$26M–50M",gt50:"Plis pase J$50M",unsure:"Mwen pa sèten",all:"Wi, pifò ladan yo",some:"Kèk ladan yo",cash:"Non, sitou kach",cu:"Yon koperativ kredi",otherb:"Yon lòt bank",nobank:"Pa gen kont bank",equip:"Ekipman",stock:"Machandiz oswa fon woulman",hurricane:"Reparasyon apre siklòn Melissa",energy:"Enèji oswa solè",grow:"Nouvo pwodwi oswa mache",training:"Fòmasyon oswa èd biznis",m1:"J$1M–5M",m5:"J$5M–25M",gt25:"Plis pase J$25M",a1:"Mwens pase J$1M",collateral:"Pa gen garanti",credit:"Pa gen istwa kredi",first:"Mwen pa janm pran prè biznis",start:"Mwen pa konn kote pou m kòmanse",none:"Anyen, mwen vle pi bon to a"},
+d:{id:"Pyès idantite valab ak TRN",addr:"Prèv adrès",brn:"Anrejistreman biznis (BRN oswa sètifika enkòporasyon)",tcc:"Sètifika konfòmite taks (TCC)",register:"Si w kapab, anrejistre biznis la (Companies Office of Jamaica)",bank:"3 a 6 mwa relve bank",accts:"Rapò finansye oswa kont chak mwa ki senp",sales:"Kaye lavant oswa resi ou yo, si pifò lavant yo an kach",plan:"Yon ti nòt sou pou ki sa lajan an ye",quotes:"Devi oswa fakti pou sa w ap achte",damage:"Foto domaj yo ak nenpòt rapò asirans oswa evalyasyon",farmer:"Anrejistreman kiltivatè RADA"},
+w:{wHurNew:"Siklòn nan frape biznis ou men li poko anrejistre, kidonk yon sibvansyon se pòt ki pi rapid la.",wHur:"Siklòn Melissa frape biznis ou, e pwogram sa a fèt egzakteman pou sa.",wReady:"Ou poko pare pou yon prè, e sa pa grav. Kòmanse isit la: anrejistre epi kenbe kont senp, se sa enstitisyon prè yo gade.",wAgri:"Kiltivatè yo resevwa fòmasyon an premye, sa fè prè a pi fasil pou jwenn.",wTech:"W ap bati yon bagay inovatif, se sa pwogram sa a sipòte.",wTrain:"Ou mande èd pou biznis ou, e se la pou w jwenn li.",wEnergy:"Pwojè enèji ak solè ka finanse isit la, ak yon sibvansyon pou odit enèji anplis.",wMicro:"Pou yon ti kantite lajan, mikwofinans pi rapid e li mande mwens papye pase yon bank.",wBank:"Biznis ou etabli. Pi bon chemen an se yon prè DBJ sipòte nan pwòp bank oswa koperativ kredi ou, ki prete lajan DBJ bay biznis yo.",wDef:"Biznis ou etabli e li bezwen lajan pou grandi, se pou sa prè sa a ye."}},
+es:{name:"Español",how:{t:"Cómo decide la herramienta, en lenguaje sencillo",i:"La herramienta compara sus respuestas con estas reglas, en orden. La primera regla que encaja le da su mejor opción.",s:["Daños del huracán y negocio sin registrar: le dirigimos primero a la Subvención de Restauración para mipymes, porque es una subvención, no un préstamo.","Daños del huracán y negocio registrado: le dirigimos al Programa de Recuperación M5, con la Subvención de Restauración como segunda opción.","Negocio aún sin registrar, o todavía una idea: le dirigimos al apoyo empresarial de la JBDC para registrarse y prepararse antes de pedir un préstamo. GEMINI+ aparece como segunda opción mientras se relanza.","Menos de un año operando y no sabe por dónde empezar: primero el apoyo de la JBDC.","Pidió capacitación o apoyo empresarial: el apoyo de la JBDC.","Agricultura: primero la capacitación financiera del DBJ, RADA y la JAS, luego un préstamo ORBIT.","Manufactura o negocios creativos: un préstamo ORBIT, el programa del DBJ para sus sectores prioritarios.","Energía o solar en un sector ORBIT: un préstamo ORBIT.","Préstamos pequeños: si su negocio factura menos de J$15M al año (o no está seguro) y necesita menos de J$1M, le dirigimos primero a una microfinanciera. Para montos pequeños es más rápida y pide menos trámites que un banco.","Todos los demás casos: un préstamo respaldado por el DBJ a través de su propio banco o cooperativa."],g:"Sin garantía: también le recomendamos pedir una garantía de préstamo del DBJ, y lo que normalmente se necesita para calificar (12 meses operando, estar al día con los impuestos y un buen historial de pagos).",r:"Puntaje de preparación: revisamos cinco cosas que miran los prestamistas: registro, al menos un año operando, ventas que pasan por el banco, garantía e historial de crédito."},title:"Encuentre el financiamiento adecuado para su negocio",lede:"Nueve preguntas rápidas. Una respuesta clara: qué programa le conviene, cómo le verá un prestamista y qué llevar.",start:"Empezar",back:"Atrás",step:"Pregunta {n} de {t}",best:"Su mejor opción",where:"Adónde ir",say:"Qué decir al llegar",sayTpl:"«Quisiera solicitar {p}. ¿Qué necesita de mí?»",docs:"Lleve estos documentos",also:"Considere también",notready:"¿Aún no está listo para un préstamo?",guaranteeTip:"¿Sin garantía ni historial de crédito? Pregunte al banco específicamente por una garantía de préstamo del DBJ. Puede cubrir hasta el 80 % de un préstamo a pequeñas empresas.",copy:"Copiar resumen",copied:"Copiado",wa:"Enviar por WhatsApp",json:"Copiar datos (JSON)",restart:"Empezar de nuevo",visit:"Visitar sitio",note:"Prototipo creado en el Claude Impact Lab de Kingston. No es un servicio oficial del DBJ. Los programas cambian: confirme con la institución.",settings:"Datos de programas (reglas como configuración)",settingsHelp:"Cada país puede pegar aquí sus propios programas, reglas y criterios de preparación, sin cambiar el código.",apply:"Aplicar",ok:"Aplicado.",bad:"No se pudieron leer los datos. Revise el JSON.",
+types:{loan:"Préstamo",grant:"Subvención",support:"Apoyo empresarial gratuito",guarantee:"Garantía de préstamo",advice:"Apoyo empresarial",soon:"Relanzamiento próximo"},
+yours:"Buenas noticias: {b}, su propio banco, ofrece {p}. Pídalo por su nombre a su ejecutivo de negocios.",notYours:"{b} no está en nuestra lista de aliados para {p}. Pregúnteles de todos modos, o vaya a uno de estos aliados:",noBank:"Necesitará una cuenta bancaria. Abrirla en un banco aliado también empieza su historial. Aliados:",otherBank:"Pregunte primero a su banco o cooperativa. Si no ofrece {p}, vaya a uno de estos aliados:",
+intro:"Responda con sinceridad. No hay respuestas incorrectas, y nada sale de este teléfono a menos que usted lo comparta.",
+rd:"Cómo le verá un prestamista",rdLead:"{n} de {t} cosas que buscan los prestamistas ya están en su lugar.",rdFix:"Qué hacer",lv:{ready:"Listo para solicitar",near:"Casi listo",build:"Primero a construir"},
+r:{reg:{ok:"Negocio registrado",no:"Aún no registrado",fix:"Registre el negocio en la Companies Office of Jamaica. Los prestamistas necesitan ver un negocio registrado."},track:{ok:"Más de un año operando",no:"Menos de un año operando",fix:"Empiece en pequeño: un microcrédito, o el apoyo de la JBDC, crea el historial que buscan los bancos."},cash:{ok:"Las ventas pasan por el banco",no:"Ventas mayormente fuera del banco",fix:"Deposite todas sus ventas en una sola cuenta del negocio durante 3 a 6 meses. Esa será su prueba de flujo de caja."},coll:{ok:"Garantía: sin problema señalado",no:"Sin garantía",fix:"Pregunte a su banco por una garantía de préstamo del DBJ. Puede cubrir hasta el 80 % de un préstamo a pequeñas empresas. Para calificar, normalmente necesitará al menos 12 meses operando, estar al día con los impuestos (TCC) y un buen historial de pagos."},credit:{ok:"Algo de historial de crédito",no:"Poco o ningún historial de crédito",fix:"Revise su informe de crédito y pague a tiempo cualquier préstamo pequeño. Un microcrédito bien pagado crea historial rápido."}},
+q:{sector:"¿A qué se dedica su negocio?",stage:"¿Cuánto tiempo lleva operando?",reg:"¿El negocio está registrado?",revenue:"¿Cuánto factura al año, aproximadamente?",bank:"¿El dinero de sus ventas va a una cuenta comercial?",lender:"¿Qué banco o cooperativa de crédito usa el negocio?",need:"¿Para qué necesita el dinero?",amount:"¿Cuánto necesita, aproximadamente?",blocker:"¿Qué se lo impide ahora mismo?"},
+o:{food:"Alimentos y panadería",retail:"Comercio / tienda",agri:"Agricultura",manu:"Manufactura",tour:"Turismo y hotelería",creative:"Creativo y entretenimiento",transport:"Transporte",tech:"Tecnología",other:"Otra cosa",idea:"Todavía es una idea",lt1:"Menos de 1 año",y1:"1 a 2 años",y3:"3 a 5 años",y6:"6 a 10 años",y10:"Más de 10 años",yes:"Sí, registrado",no:"Todavía no",lt15:"Menos de J$15M",m16:"J$16M–25M",m26:"J$26M–50M",gt50:"Más de J$50M",unsure:"No estoy seguro",all:"Sí, casi todo",some:"Una parte",cash:"No, casi todo en efectivo",cu:"Una cooperativa de crédito",otherb:"Otro banco",nobank:"Sin cuenta bancaria",equip:"Equipos",stock:"Inventario o capital de trabajo",hurricane:"Reparaciones tras el huracán Melissa",energy:"Energía o solar",grow:"Nuevo producto o mercado",training:"Capacitación o apoyo empresarial",m1:"J$1M–5M",m5:"J$5M–25M",gt25:"Más de J$25M",a1:"Menos de J$1M",collateral:"No tengo garantía",credit:"No tengo historial de crédito",first:"Nunca he tenido un préstamo comercial",start:"No sé por dónde empezar",none:"Nada, quiero la mejor tasa"},
+d:{id:"Identificación vigente y TRN",addr:"Comprobante de domicilio",brn:"Registro del negocio (BRN o certificado de constitución)",tcc:"Certificado de cumplimiento tributario (TCC)",register:"Si puede, registre el negocio (Companies Office of Jamaica)",bank:"3 a 6 meses de estados de cuenta",accts:"Estados financieros o cuentas mensuales simples",sales:"Su libro de ventas o recibos, si vende sobre todo en efectivo",plan:"Una nota breve sobre para qué es el dinero",quotes:"Cotizaciones o facturas de lo que va a comprar",damage:"Fotos de los daños y cualquier informe de seguro o evaluación",farmer:"Registro de agricultor en RADA"},
+w:{wHurNew:"El huracán afectó su negocio, pero aún no está registrado, así que una subvención es la puerta más rápida.",wHur:"El huracán Melissa afectó su negocio, y este programa existe exactamente para eso.",wReady:"Todavía no está listo para un préstamo, y no pasa nada. Empiece aquí: regístrese y lleve registros sencillos, que es lo que miran los prestamistas.",wAgri:"Los agricultores reciben primero una capacitación que facilita conseguir el préstamo.",wTech:"Está creando algo innovador, justo lo que este programa respalda.",wTrain:"Pidió apoyo empresarial, y aquí es donde lo encuentra.",wEnergy:"Los proyectos de energía y solar se pueden financiar aquí, con una subvención de auditoría energética adicional.",wMicro:"Para un monto pequeño, las microfinancieras son más rápidas y piden menos trámites que un banco.",wBank:"Su negocio está establecido. Su mejor ruta es un préstamo respaldado por el DBJ a través de su banco o cooperativa, que presta fondos del DBJ a los negocios.",wDef:"Su negocio está establecido y necesita dinero para crecer, que es para lo que existe este préstamo."}}
+};
+
+let lang="en",step=-1,A={};
+try{const s=localStorage.getItem("ff-lang");if(L[s])lang=s}catch(e){}
+const T=()=>L[lang];
+const tr=(o)=>typeof o==="string"?o:(o?.[lang]??o?.en??"");
+const app=document.getElementById("app"),leaf=document.getElementById("leaf");
+
+const match=(cond)=>Object.entries(cond||{}).every(([k,v])=>v.includes(A[k]));
+function decide(){
+  const r=DATA.rules.find(x=>match(x.if))||DATA.rules[DATA.rules.length-1];
+  const nr=[r.best,r.also].includes(DATA.notReady)?"gemini":DATA.notReady;
+  return {best:r.best,also:r.also,why:typeof r.why==="string"?(T().w[r.why]||r.why):tr(r.why),guarantee:match(DATA.guaranteeWhen)&&r.best!=="guarantee"&&r.also!=="guarantee",notReady:nr};
+}
+/* Lender's-eye check: each readiness item passes unless the answers match its failWhen */
+function readiness(){
+  const f=(DATA.readiness||[]).map(x=>({id:x.id,ok:!(x.failWhen&&Object.keys(x.failWhen).length&&match(x.failWhen))}));
+  const n=f.filter(x=>x.ok).length,t=f.length;
+  const lv=n>=t-1?"ready":n>=t-2?"near":"build";
+  return {f,n,t,lv};
+}
+const rTxt=id=>T().r[id]||{ok:id,no:id,fix:""};
+function docs(){
+  const d=["id","addr"];
+  d.push(...(A.reg==="no"?["register"]:["brn","tcc"]));
+  d.push(...(A.stage==="idea"?["plan"]:["bank","accts","plan"]));
+  if(A.bank&&A.bank!=="all"&&A.stage!=="idea")d.push("sales");
+  if(["equip","energy"].includes(A.need))d.push("quotes");
+  if(A.need==="hurricane")d.push("damage");
+  if(A.sector==="agri")d.push("farmer");
+  return d;
+}
+const P=id=>DATA.programmes[id]||{name:id,type:"support",where:"",desc:{}};
+const lName=id=>((DATA.lenders||[]).find(x=>x.id===id)||{}).name||id;
+/* Slide 4: point her to her own bank when it offers the programme */
+function lenderNote(id){
+  const t=T(),Ls=DATA.lenders||[],offer=Ls.filter(x=>(x.offers||[]).includes(id));
+  if(!offer.length)return "";
+  const p=P(id).name,me=Ls.find(x=>x.id===A.lender),list=offer.map(x=>x.name).join(", ");
+  if(me&&(me.offers||[]).includes(id))return t.yours.replace("{b}",me.name).replace("{p}",p);
+  if(me)return t.notYours.replace("{b}",me.name).replace("{p}",p)+" "+list+".";
+  if(A.lender==="nobank")return t.noBank+" "+list+".";
+  return t.otherBank.replace("{p}",p)+" "+list+".";
+}
+
+function openDoor(){const f=step<0?0:Math.min(1,(step+1)/(Q.length+1));leaf.style.transform=`perspective(300px) rotateY(${-f*62}deg)`}
+
+function render(){
+  const t=T();document.documentElement.lang=lang==="ht"?"ht":lang;
+  document.getElementById("langs").innerHTML=Object.keys(L).map(k=>`<button type="button" data-l="${k}" aria-pressed="${k===lang}">${L[k].name}</button>`).join("");
+  for(const k of ["title","lede","note","settings","settingsHelp"])document.getElementById("t-"+k).textContent=t[k];
+  document.getElementById("apply").textContent=t.apply;
+  const H=t.how;document.getElementById("how").innerHTML=`<h2 id="how-h">${esc(H.t)}</h2><p>${esc(H.i)}</p><ol>${H.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p>${esc(H.g)}</p><p style="margin:0">${esc(H.r)}</p>`;
+  openDoor();
+  if(step<0){app.innerHTML=`<h2>${esc(t.title)}</h2><p style="margin:0;color:var(--soft)">${esc(t.intro)}</p><div class="row"><button class="btn main" type="button" id="go">${esc(t.start)}</button></div>`;return}
+  if(step<Q.length){
+    const q=Q[step];
+    app.innerHTML=`<div class="prog">${Q.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>
+    <p class="step">${esc(t.step.replace("{n}",step+1).replace("{t}",Q.length))}</p><h2 id="qh">${esc(t.q[q])}</h2>
+    <div class="opts" role="group" aria-labelledby="qh">${OPTS[q].map(o=>`<button type="button" class="opt${A[q]===o?" sel":""}" data-o="${o}">${esc(t.o[o]??lName(o))}</button>`).join("")}</div>
+    <div class="row"><button class="btn ghost" type="button" id="back">← ${esc(t.back)}</button></div>`;
+    app.querySelector(".opt")?.focus({preventScroll:true});return;
+  }
+  const r=decide(),b=P(r.best),a=P(r.also),n=P(r.notReady),R=readiness();
+  const link=p=>p.link?` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(t.visit)}</a>`:"";
+  const rdCard=R.t?`<div class="card blk">
+     <div class="rdhead"><h3 style="margin:0">${esc(t.rd)}</h3><span class="score">${R.n}<small> / ${R.t}</small></span></div>
+     <div class="meter" role="img" aria-label="${R.n} / ${R.t}"><i class="${R.lv}" style="width:${R.t?R.n/R.t*100:0}%"></i></div>
+     <p><span class="lvl ${R.lv}">${esc(t.lv[R.lv])}</span>${esc(t.rdLead.replace("{n}",R.n).replace("{t}",R.t))}</p>
+     <ul class="rd">${[...R.f].sort((x,y)=>x.ok-y.ok).map(x=>{const s=rTxt(x.id);return `<li class="${x.ok?"ok":"no"}"><b aria-hidden="true">${x.ok?"✓":"!"}</b><div><strong>${esc(x.ok?s.ok:s.no)}</strong>${x.ok?"":`<p>${esc(t.rdFix)}: ${esc(s.fix)}</p>`}</div></li>`}).join("")}</ul></div>`:"";
+  app.innerHTML=`<div class="res">
+   <div class="best"><p class="k">${esc(t.best)}</p><h2>${esc(b.name)}</h2><span class="tag">${esc(t.types[b.type]||b.type)}</span>
+     <p class="why">${esc(r.why)}</p><p>${esc(tr(b.desc))}</p></div>
+   ${rdCard}
+   <div class="card blk"><h3>${esc(t.where)}</h3>${(ln=>ln?`<p class="yb">${esc(ln)}</p>`:"")(lenderNote(r.best))}<p>${esc(b.where)}${link(b)}</p>
+     <h3 style="margin-top:16px">${esc(t.say)}</h3><p class="say">${esc(t.sayTpl.replace("{p}",b.name))}</p></div>
+   <div class="card blk"><h3>${esc(t.docs)}</h3><ul class="docs">${docs().map(d=>`<li><label><input type="checkbox"><span>${esc(t.d[d])}</span></label></li>`).join("")}</ul></div>
+   <div class="two">
+     <div class="card mini"><p class="step">${esc(t.also)}</p><h3>${esc(a.name)}</h3><span class="tag">${esc(t.types[a.type]||a.type)}</span><p style="margin:0">${esc(tr(a.desc))}</p><p class="step" style="margin-top:8px">${esc(a.where)}${link(a)}</p></div>
+     <div class="card mini"><p class="step">${esc(t.notready)}</p><h3>${esc(n.name)}</h3><span class="tag">${esc(t.types[n.type]||n.type)}</span><p style="margin:0">${esc(tr(n.desc))}</p><p class="step" style="margin-top:8px">${esc(n.where)}${link(n)}</p></div>
+   </div>
+   <div class="row" style="margin-top:4px">
+     <button class="btn main" type="button" id="copy">${esc(t.copy)}</button>
+     <a class="btn" id="wa" href="https://wa.me/?text=${encodeURIComponent(summary())}" target="_blank" rel="noopener">${esc(t.wa)}</a>
+     <button class="btn" type="button" id="cj">${esc(t.json)}</button>
+     <button class="btn ghost" type="button" id="again">↺ ${esc(t.restart)}</button>
+   </div></div>`;
+}
+function summary(){
+  const t=T(),r=decide(),b=P(r.best),a=P(r.also),R=readiness();
+  const gaps=R.f.filter(x=>!x.ok).map(x=>"→ "+rTxt(x.id).fix);
+  return [`${t.best}: ${b.name} (${t.types[b.type]||b.type})`,r.why,lenderNote(r.best),`${t.where}: ${b.where}`,
+    R.t?`${t.rd}: ${t.lv[R.lv]} (${R.n}/${R.t})`:"",...gaps,
+    `${t.docs}:`,...docs().map(d=>"• "+t.d[d]),`${t.also}: ${a.name} — ${a.where}`,"",t.note].filter(Boolean).join("\n");
+}
+function exportJSON(){
+  const r=decide(),R=readiness();
+  return JSON.stringify({schema:"financing-finder/1.1",country:DATA.country,language:lang,answers:A,
+    result:{best:r.best,also:r.also,notReady:r.notReady,guaranteeSuggested:r.guarantee},
+    readiness:{score:R.n,of:R.t,level:R.lv,gaps:R.f.filter(x=>!x.ok).map(x=>x.id)},
+    documents:docs(),createdAt:new Date().toLocaleString()},null,2);
+}
+async function copy(text,btn){
+  const old=btn.textContent;
+  try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(_){}ta.remove()}
+  btn.textContent=T().copied;setTimeout(()=>btn.textContent=old,1500);
+}
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("button");if(!el)return;
+  if(el.dataset.l){lang=el.dataset.l;try{localStorage.setItem("ff-lang",lang)}catch(_){}render();return}
+  if(el.id==="go"){step=0;render();return}
+  if(el.dataset.o){A[Q[step]]=el.dataset.o;step++;render();app.scrollIntoView({block:"nearest"});return}
+  if(el.id==="back"){step--;render();return}
+  if(el.id==="again"){A={};step=0;render();return}
+  if(el.id==="copy"){copy(summary(),el);return}
+  if(el.id==="cj"){copy(exportJSON(),el);return}
+  if(el.id==="apply"){
+    const m=document.getElementById("msg");
+    try{const d=JSON.parse(document.getElementById("json").value);if(!d.programmes||!Array.isArray(d.rules))throw 0;DATA=d;m.textContent=T().ok;render()}catch(_){m.textContent=T().bad}
+  }
+});
+document.getElementById("json").value=JSON.stringify(DATA,null,2);
+render();
+}
+</script>
+</body>
+</html>
